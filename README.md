@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <img src="Resources/Widget.png" width="360" alt="The Imperator WidgetClock widget on the desktop: a seven-segment HH:MM face with the unlit segments held dim">
+</p>
+
+<p align="center">
   <img src="Resources/SettingsPanel.png" width="340" alt="The Imperator WidgetClock settings panel: a live preview of the clock face, six colour swatches, the neon glow switch, the hour format, the update check and the footer">
 </p>
 
