@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="Resources/Widget.png" width="360" alt="The Imperator WidgetClock widget on the desktop: a seven-segment HH:MM face with the unlit segments held dim">
+  <img src="Resources/Widget.png" width="395" alt="The Imperator WidgetClock widget on the desktop above Apple's Weather widget: a seven-segment HH:MM face with the unlit segments held dim">
 </p>
 
 <p align="center">
