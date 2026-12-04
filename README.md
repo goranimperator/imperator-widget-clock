@@ -9,6 +9,10 @@
   a menu bar app that holds its settings.
 </p>
 
+<p align="center">
+  <img src="Resources/SettingsPanel.png" width="340" alt="The Imperator WidgetClock settings panel: a live preview of the clock face, six colour swatches, the neon glow switch, the hour format, the update check and the footer">
+</p>
+
 The face is drawn from real segment outlines rather than a font, so the unlit
 strokes stay visible at 25 percent the way the bars of an LCD clock never go
 fully dark. The digits stand upright: most LED clock faces lean, this one does
