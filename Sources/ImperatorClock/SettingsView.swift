@@ -12,6 +12,10 @@ struct SettingsView: View {
     /// popover hangs off the menu bar, and leaving both up means the user has
     /// two things to dismiss instead of one.
     var dismissPopover: () -> Void = {}
+    /// Tells the panel to measure its content again. `MenuBarPanel` sizes
+    /// itself once, when it opens, so a body that grows or shrinks while it is
+    /// up has to say so. The Updates accordion is the only thing here that does.
+    var layoutChanged: () -> Void = {}
 
     static let width: CGFloat = 340
 
@@ -19,6 +23,10 @@ struct SettingsView: View {
     /// itself so the switch writes straight through to the same defaults key
     /// the checker reads.
     @AppStorage(UpdateChecker.enabledKey) private var checkForUpdates: Bool = true
+    /// Closed until the first time an update turns up. State, not storage: it
+    /// opens once per launch and a user who closes it again is not fought.
+    @State private var updatesExpanded = false
+    @State private var autoExpanded = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,9 +38,10 @@ struct SettingsView: View {
                 colourSection
                 glowSection
                 hourSection
-                updatesSection
             }
             .padding(16)
+            Divider()
+            updatesAccordion
             Divider()
             footer
         }
@@ -182,56 +191,118 @@ struct SettingsView: View {
         }
     }
 
-    /// The update check: the switch, what the last check found, and a Check Now
-    /// that runs whatever the switch says, because pressing it is an explicit
-    /// request.
+    /// The update check, behind an `UPDATES` accordion as the last band of the
+    /// body, per brandbook 7.4. A panel with no settings window gives it two
+    /// rows and no more, and it starts closed because the version number and the
+    /// daily-check switch are not what anyone opened the panel for.
     ///
-    /// Everything the check has to say goes in one line that is always one line
-    /// high. `MenuBarPanel` measures its content once, when it opens, so a
-    /// section that grows while the panel is up would push the footer out from
-    /// under the bottom edge: pressing Check Now is exactly the moment the text
-    /// changes. The notification is the channel that interrupts; this row only
-    /// has to be readable when the panel is already open.
-    private var updatesSection: some View {
-        section("Updates") {
-            VStack(alignment: .leading, spacing: 8) {
-                BrandToggle("Check for updates", isOn: $checkForUpdates)
-                    .onChange(of: checkForUpdates) { _, on in
-                        if on { UpdateChecker.shared.checkIfDue() }
-                    }
-                HStack(spacing: 12) {
-                    // `.primary` when there is something to say, not brand red.
-                    // Measured on the real panel: #A01818 renders rgb(147,39,33)
-                    // over the popover material's rgb(81,81,81), which is a
-                    // contrast ratio of 1.04:1 against the 4.5:1 WCAG AA asks
-                    // for small text. The red was legible only as a hue
-                    // difference. The Download button beside it is what marks
-                    // the row as news.
-                    Text(updateStatus)
-                        .font(.system(size: 10))
+    /// It opens itself the first time an update is waiting. That is not
+    /// optional: with notifications denied, or never answered, this row is the
+    /// only place the user can see a release is out.
+    ///
+    /// No animation, and this is the one place the accordion rule does not
+    /// apply. `MenuBarPanel` resizes its window instantly, so a fade here would
+    /// leave the panel standing open around an empty gap for 0.2 s while the
+    /// rows came in.
+    private var updatesAccordion: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                updatesExpanded.toggle()
+                layoutChanged()
+            } label: {
+                HStack {
+                    // `.primary` while an update is waiting, where the book says
+                    // brand red. Measured on the real panel #A01818 draws
+                    // rgb(147,39,33) over the material's rgb(81,81,81): 1.04:1
+                    // against the 4.5:1 WCAG AA asks for small text. The
+                    // chevron and the opened rows are what say there is news.
+                    Text("Updates".uppercased())
+                        .font(.system(size: 11, weight: .semibold))
+                        .tracking(0.8)
                         .foregroundStyle(UpdateChecker.shared.available == nil
                                          ? AnyShapeStyle(.secondary)
                                          : AnyShapeStyle(.primary))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    Spacer(minLength: 0)
-                    if let update = UpdateChecker.shared.available {
-                        HoverButton {
-                            UpdateChecker.open(update.page)
-                        } label: {
-                            Text("Download").font(.caption)
-                        }
-                        .help("Open the release page for \(update.version)")
-                    }
-                    HoverButton {
-                        Task { await UpdateChecker.shared.check() }
-                    } label: {
-                        Text("Check Now").font(.caption)
-                    }
-                    .disabled(UpdateChecker.shared.status == .checking)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(updatesExpanded ? 90 : 0))
                 }
+                .expandTapTarget()
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .padding(.top, 12.5)
+            .padding(.bottom, updatesExpanded ? 0 : 12.5)
+
+            if updatesExpanded {
+                updateRows
+                    .padding(.top, 12)
+                    .padding(.bottom, 13)
             }
         }
+        .onChange(of: UpdateChecker.shared.status) { _, status in
+            if case .available = status, !autoExpanded {
+                autoExpanded = true
+                updatesExpanded = true
+            }
+            // After the state has flipped, so the panel measures the body it is
+            // about to show and not the one it is leaving.
+            layoutChanged()
+        }
+    }
+
+    /// Two rows: the label with the switch, then the status with Check Now. Both
+    /// at `.caption`, the size the footer uses, and the status stays one line so
+    /// pressing Check Now never changes the height by itself.
+    private var updateRows: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Text("Check for updates")
+                    .font(.caption)
+                Spacer()
+                // Scaled from the trailing edge. `scaleEffect` shrinks the
+                // drawing and not the layout frame, so a centre-anchored switch
+                // sits about 12 pt in from the edge it is aligned to.
+                Toggle("", isOn: $checkForUpdates)
+                    .toggleStyle(.switch)
+                    .tint(AppColors.brand)
+                    .scaleEffect(0.55, anchor: .trailing)
+                    .labelsHidden()
+                    .onChange(of: checkForUpdates) { _, on in
+                        if on { UpdateChecker.shared.checkIfDue() }
+                    }
+            }
+            // The label and the switch rest at 45% and come up under the
+            // pointer, like Open at Login in the footer. The status line below
+            // is not dimmed: it carries the answer the row is open for.
+            .hoverDimmed()
+            HStack(spacing: 8) {
+                Text(updateStatus)
+                    .font(.caption)
+                    .foregroundStyle(UpdateChecker.shared.available == nil
+                                     ? AnyShapeStyle(.secondary)
+                                     : AnyShapeStyle(.primary))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Spacer(minLength: 0)
+                if let update = UpdateChecker.shared.available {
+                    HoverButton {
+                        UpdateChecker.open(update.page)
+                    } label: {
+                        Text("Download").font(.caption)
+                    }
+                    .help("Open the release page for \(update.version)")
+                }
+                HoverButton {
+                    Task { await UpdateChecker.shared.check() }
+                } label: {
+                    Text("Check Now").font(.caption)
+                }
+                .disabled(UpdateChecker.shared.status == .checking)
+            }
+        }
+        .padding(.horizontal, 16)
     }
 
     /// One line, whatever the checker is doing. The version is in every case
@@ -243,7 +314,7 @@ struct SettingsView: View {
         case .checking: return "Checking…"
         case .upToDate: return "Up to date, version \(current)"
         case .failed: return "Could not reach GitHub"
-        case .available(let release): return "\(release.version) is out, you have \(current)"
+        case .available(let release): return "Version \(release.version) is available"
         }
     }
 

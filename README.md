@@ -115,8 +115,8 @@ The app tells you when a newer release is out. It does not install it.
 
 | What | How often | What it sends |
 |---|---|---|
-| Network | One request a day | A `GET` to `api.github.com/repos/goranimperator/imperator-widget-clock/releases/latest`, which is the app's only network traffic. It sends nothing but the app's name and version as the User-Agent GitHub requires. No telemetry, no analytics, nothing about you. Turn the daily check off in the panel's Updates section |
-| Notifications | Once per version | A local notification, posted by the app itself. The permission is asked for the first time there is an update to report, never at first launch, and macOS may put that request in Notification Center rather than in front of you. Either way the Updates row in the panel says what is out, so nothing depends on the notification |
+| Network | One request a day | A `GET` to `api.github.com/repos/goranimperator/imperator-widget-clock/releases/latest`, which is the app's only network traffic. It sends nothing but the app's name and version as the User-Agent GitHub requires. No telemetry, no analytics, nothing about you. Turn the daily check off in the panel's Updates accordion |
+| Notifications | Once per version | A local notification, posted by the app itself. The permission is asked for the first time there is an update to report, never at first launch, and macOS may put that request in Notification Center rather than in front of you. Either way the Updates accordion in the panel opens itself and says what is out, so nothing depends on the notification |
 
 Version numbers are compared one component at a time, so 1.0.10 counts as newer
 than 1.0.9 rather than older, which is what a string comparison makes of it.

@@ -58,9 +58,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // of its two frames it draws depends on the binary's SDK stamp. See
         // MenuBarPanel.
         let panel = MenuBarPanel(
-            content: SettingsView(settings: settings) { [weak self] in
-                self?.panel?.close()
-            },
+            content: SettingsView(
+                settings: settings,
+                dismissPopover: { [weak self] in self?.panel?.close() },
+                layoutChanged: { [weak self] in self?.panel?.layoutChanged() }
+            ),
             width: SettingsView.width
         )
         // The colour picker is a window of its own. Every click in it is a

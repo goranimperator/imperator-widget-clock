@@ -482,10 +482,32 @@ Denying the permission is a supported state by design, so the feature falls
 back to the row, which does work. Settle it by opening Notification Center and
 looking, then record the answer in G16.
 
-The Updates row in the panel is one line tall whatever the check finds, and it
-has to stay that way. `MenuBarPanel` measures its content once, when it opens,
-so a status that wraps while the panel is up pushes the footer off the bottom
-edge. Pressing Check Now is exactly when the text changes.
+The panel shows the check behind an `UPDATES` accordion, the last band of the
+body above the footer, as brandbook 7.4 specifies for a menu bar app with no
+settings window. Four things about it are easy to get wrong:
+
+1. **Closed at launch, open by itself the first time an update is waiting.** The
+   auto-expand is the only place a release shows once notifications are denied,
+   so it is not optional. `autoExpanded` is state, not storage: a user who closes
+   it again is not fought.
+2. **No animation.** `MenuBarPanel` resizes its window instantly, so a fade would
+   leave the panel open around an empty gap for 0.2 s. G2 fails on
+   `withAnimation` in `SettingsView`.
+3. **`layoutChanged()` after the state flips.** `MenuBarPanel` measures its
+   content when it opens, and `layoutChanged()` is how a body that grows or
+   shrinks afterwards says so. It hops one turn of the run loop before measuring,
+   because SwiftUI has not laid the new body out yet, and keeps the top edge
+   where it is. Without it the panel keeps the height it opened at and clips the
+   footer. This is the one addition to `MenuBarPanel` that the other Imperator
+   copies do not have.
+4. **The label row rests at 45% and comes up under the pointer**, like Open at
+   Login in the footer, which Imperator Hot Corners ships. The status line below
+   it is not dimmed: it carries the answer the row is open for. The status stays
+   one line, since a wrapping status is exactly what changes the height when
+   Check Now is pressed.
+
+The accordion's title and the status line use `.primary` while an update is
+waiting, where the book says brand red: #A01818 measured 1.04:1 on this panel.
 
 ```bash
 ./.build/release/ImperatorClock --update-check

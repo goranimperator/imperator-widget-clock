@@ -306,8 +306,33 @@ expect(/UpdateChecker\.shared\.start\(\)/.test(appDelegateSource),
 expect(/func applicationDidFinishLaunching[\s\S]*UpdateChecker\.shared\.start\(\)/
   .test(appDelegateSource),
   'the update checker starts somewhere other than applicationDidFinishLaunching');
-expect(/BrandToggle\("Check for updates", isOn: \$checkForUpdates\)/.test(settingsView),
-  'the panel has no switch for the update check');
+expect(/Toggle\("", isOn: \$checkForUpdates\)/.test(settingsView)
+  && /Text\("Check for updates"\)\s*\.font\(\.caption\)/.test(settingsView),
+  'the panel has no switch for the update check, or its label is not at .caption');
+// The label row rests dimmed and comes up under the pointer, like the footer's
+// Open at Login. Imperator Hot Corners ships it that way, and a fully lit label
+// beside a dimmed footer toggle read as the wrong colour.
+expect(/Toggle\("", isOn: \$checkForUpdates\)[\s\S]{0,700}?\.hoverDimmed\(\)/.test(settingsView),
+  'the Check for updates row is not dimmed at rest, so it is brighter than the footer toggle');
+// Brandbook 7.4: the switch is scaled from its trailing edge, or it sits about
+// 12 pt in from the edge the row aligns to.
+expect(/scaleEffect\(0\.55, anchor: \.trailing\)/.test(settingsView),
+  'the update switch is not scaled from its trailing edge');
+// Brandbook 7.4, "The UPDATES accordion": closed by default, opens itself the
+// first time an update is waiting, tells the panel to re-measure, and never
+// animates, because a MenuBarPanel resizes instantly.
+expect(/@State private var updatesExpanded = false/.test(settingsView),
+  'the Updates accordion is not closed by default');
+expect(/autoExpanded/.test(settingsView) && /if case \.available = status, !autoExpanded/.test(settingsView),
+  'the Updates accordion does not open itself when an update first appears, so a denied '
+  + 'notification would leave no way to see the release');
+expect(/updatesExpanded\.toggle\(\)\s*layoutChanged\(\)/.test(settingsView),
+  'the Updates accordion does not tell the panel to re-measure after it toggles');
+expect(!/withAnimation/.test(stripComments(settingsView)),
+  'the Updates accordion animates, which leaves the panel open around an empty gap while it resizes');
+expect(/func layoutChanged\(\)/.test(panelSource)
+  && /layoutChanged: \{ \[weak self\] in self\?\.panel\?\.layoutChanged\(\) \}/.test(appDelegate),
+  'nothing re-measures the panel when the Updates accordion opens');
 expect(/@AppStorage\(UpdateChecker\.enabledKey\)/.test(settingsView),
   'the switch does not write the key the checker reads');
 expect(/Text\("Check Now"\)/.test(settingsView),

@@ -56,16 +56,12 @@ a real LCD. With Dim widgets on desktop turned on macOS draws every widget in \
 greyscale, which would turn a colour into its grey, so the face renders white \
 while that setting is on and picks the colour back up when it is off. The \
 settings panel is drawn the way macOS 27 draws its own menu bar panels: a 17.5 \
-point corner, no arrow and no animation. The update check that arrived in 1.1.2 \
-reads properly now. Its version line was drawn in Imperator red, which measures \
-1.04 to 1 against the panel behind it where the standard asks for 4.5, so it \
-came across as a hue rather than as text. It takes the panel's own foreground \
-colour now, at 6.8 to 1, and the Download button beside it is what marks the \
-row as news. The notice shown when the settings file cannot be written was the \
-same red and is fixed the same way. The README no longer claims that every \
-setting in the panel reaches the widget, because the update switch and the \
-login toggle do not. The paragraph under the Updates controls that explained the daily \
-check is gone from the panel; the README still covers it.
+point corner, no arrow and no animation. The update check now sits \
+behind an UPDATES accordion at the bottom of the panel, closed until an update \
+turns up and then opening by itself, so a release is never hidden when \
+notifications are off. The label of Check for updates rests dimmed and lights up \
+under the pointer, like Open at Login, and the panel re-measures itself when the \
+accordion opens so the footer is never clipped.
 GATEKEEPER = Signed with a self-signed certificate and not notarized, so \
 Gatekeeper blocks the first launch: right-click the app and choose Open, or run \
 \`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`.

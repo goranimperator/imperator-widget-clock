@@ -13,6 +13,24 @@ extension View {
     func expandTapTarget() -> some View {
         contentShape(Rectangle())
     }
+
+    /// Full opacity under the pointer, 45% at rest: the footer's Open at Login
+    /// and the label row of the Updates accordion share it, so the two switches
+    /// read as the same kind of control.
+    func hoverDimmed() -> some View {
+        modifier(HoverDimmed())
+    }
+}
+
+private struct HoverDimmed: ViewModifier {
+    @State private var isHovered = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isHovered ? 1.0 : 0.45)
+            .animation(.easeInOut(duration: 0.2), value: isHovered)
+            .onHover { isHovered = $0 }
+    }
 }
 
 /// Brandbook 7.1: the one interactive button style. Dim until hovered.

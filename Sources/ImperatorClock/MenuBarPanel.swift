@@ -137,6 +137,27 @@ final class MenuBarPanel: NSPanel {
         startMonitoring()
     }
 
+    /// Measure the content again and resize, keeping the top edge where it is.
+    ///
+    /// `show(from:)` sizes the panel once. A body that grows or shrinks while the
+    /// panel is up, an accordion opening for instance, needs this, or the panel
+    /// keeps the height it opened at and clips what the body now holds. The hop
+    /// to the next turn of the run loop is deliberate: callers flip their state
+    /// and then call this, and SwiftUI has not laid the new body out yet.
+    ///
+    /// No animation, like everything else here: the system's own menu bar panels
+    /// resize instantly.
+    func layoutChanged() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isVisible else { return }
+            self.host.layoutSubtreeIfNeeded()
+            let height = self.contentHeight?() ?? self.host.fittingSize.height
+            let top = self.frame.maxY
+            self.setContentSize(NSSize(width: self.frame.width, height: height))
+            self.setFrameTopLeftPoint(NSPoint(x: self.frame.minX, y: top))
+        }
+    }
+
     /// An override, so every `close()` in the app lands here and the monitors
     /// go with the panel. A `close(_:)` with a default argument would be a
     /// second method beside NSWindow's, and a plain `close()` call skips it.
