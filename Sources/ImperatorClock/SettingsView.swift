@@ -211,17 +211,15 @@ struct SettingsView: View {
                 layoutChanged()
             } label: {
                 HStack {
-                    // `.primary` while an update is waiting, where the book says
-                    // brand red. Measured on the real panel #A01818 draws
+                    // Stays .secondary whatever the status, as brandbook 7.4
+                    // requires. Measured on the real panel #A01818 draws
                     // rgb(147,39,33) over the material's rgb(81,81,81): 1.04:1
                     // against the 4.5:1 WCAG AA asks for small text. The
                     // chevron and the opened rows are what say there is news.
                     Text("Updates".uppercased())
                         .font(.system(size: 11, weight: .semibold))
                         .tracking(0.8)
-                        .foregroundStyle(UpdateChecker.shared.available == nil
-                                         ? AnyShapeStyle(.secondary)
-                                         : AnyShapeStyle(.primary))
+                        .foregroundStyle(Color.secondary)
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .medium))
