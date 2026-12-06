@@ -56,12 +56,13 @@ a real LCD. With Dim widgets on desktop turned on macOS draws every widget in \
 greyscale, which would turn a colour into its grey, so the face renders white \
 while that setting is on and picks the colour back up when it is off. The \
 settings panel is drawn the way macOS 27 draws its own menu bar panels: a 17.5 \
-point corner, no arrow and no animation. The update check now sits \
+point corner, no arrow and no animation. The update check sits \
 behind an UPDATES accordion at the bottom of the panel, closed until an update \
 turns up and then opening by itself, so a release is never hidden when \
 notifications are off. The label of Check for updates rests dimmed and lights up \
 under the pointer, like Open at Login, and the panel re-measures itself when the \
-accordion opens so the footer is never clipped.
+accordion opens so the footer is never clipped. The app has a new icon: the \
+sigil over the dim unlit digits of the clock.
 GATEKEEPER = Signed with a self-signed certificate and not notarized, so \
 Gatekeeper blocks the first launch: right-click the app and choose Open, or run \
 \`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`.
