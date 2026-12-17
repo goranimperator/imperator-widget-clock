@@ -264,7 +264,7 @@ struct SettingsView: View {
                 // sits about 12 pt in from the edge it is aligned to.
                 Toggle("", isOn: $checkForUpdates)
                     .toggleStyle(.switch)
-                    .tint(Color(white: 0.85))
+                    .tint(AppColors.brand)
                     .scaleEffect(0.55, anchor: .trailing)
                     .labelsHidden()
                     .onChange(of: checkForUpdates) { _, on in
