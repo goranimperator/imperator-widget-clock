@@ -39,7 +39,9 @@ struct SettingsView: View {
                 glowSection
                 hourSection
             }
-            .padding(16)
+            // Brandbook 4.1: every band 16pt at the sides, 12pt above and below.
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             Divider()
             updatesAccordion
             Divider()
@@ -65,7 +67,13 @@ struct SettingsView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 18, height: 18)
-                .foregroundStyle(.primary)
+                .foregroundStyle(.white)
+                // Brandbook 9.1: the 18pt canvas holds the 16 x 12 frame with
+                // 1pt of empty margin at the sides (measured), so the glyph is
+                // pulled out by it: 16pt from the panel edge and 8pt from the
+                // name as drawn. Pulled in by 1pt above and below as well, so
+                // the header band is 40pt like every other.
+                .padding(-1)
             Text("Imperator WidgetClock")
                 .font(.headline)
             Spacer()
@@ -90,28 +98,30 @@ struct SettingsView: View {
     private static let headerIcon = StatusItemIcon.make(size: 18)
 
     private var footer: some View {
-        HStack(spacing: 12) {
+        HStack {
             LaunchAtLoginToggle()
             Spacer()
             // Brandbook 10.1 puts About next to Quit and names it "About
             // Imperator WidgetClock". The row already carries the login toggle
             // inside 340pt, so the full name is the tooltip and the button
             // reads "About", the way the other popover apps do it.
-            HoverButton {
+            Button {
                 dismissPopover()
                 AboutPanel.show()
             } label: {
                 Text("About").font(.caption)
             }
+            .buttonStyle(PressedButtonStyle())
             .help("About Imperator WidgetClock")
-            HoverButton {
+            Button {
                 NSApplication.shared.terminate(nil)
             } label: {
                 Text("Quit").font(.caption)
             }
+            .buttonStyle(PressedButtonStyle())
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
     }
 
     /// Shown only when the shared file could not be written. Without it a
@@ -134,7 +144,8 @@ struct SettingsView: View {
     private var colourSection: some View {
         section("Colour") {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
+                // Spaced like the choice buttons below them (7.20).
+                HStack(spacing: 6) {
                     ForEach(ClockSkin.presets, id: \.self) { skin in
                         let swatch = ClockStyle(skin: skin, neon: false)
                         SkinSwatch(color: swatch.flatLitColor,
@@ -218,7 +229,6 @@ struct SettingsView: View {
                     // chevron and the opened rows are what say there is news.
                     Text("Updates".uppercased())
                         .font(.system(size: 11, weight: .semibold))
-                        .tracking(0.8)
                         .foregroundStyle(Color.secondary)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -230,13 +240,13 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 16)
-            .padding(.top, 12.5)
-            .padding(.bottom, updatesExpanded ? 0 : 12.5)
+            .padding(.top, 12)
+            .padding(.bottom, updatesExpanded ? 0 : 12)
 
             if updatesExpanded {
                 updateRows
                     .padding(.top, 12)
-                    .padding(.bottom, 13)
+                    .padding(.bottom, 12)
             }
         }
         .onChange(of: UpdateChecker.shared.status) { _, status in
@@ -271,10 +281,9 @@ struct SettingsView: View {
                         if on { UpdateChecker.shared.checkIfDue() }
                     }
             }
-            // The label and the switch rest at 45% and come up under the
-            // pointer, like Open at Login in the footer. The status line below
-            // is not dimmed: it carries the answer the row is open for.
-            .hoverDimmed()
+            // Brandbook 7.2: the switch keeps a 24pt layout height; the row is
+            // held to 16pt. No hover dimming (7.1).
+            .frame(height: 16)
             HStack(spacing: 8) {
                 Text(updateStatus)
                     .font(.caption)
@@ -285,18 +294,20 @@ struct SettingsView: View {
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
                 if let update = UpdateChecker.shared.available {
-                    HoverButton {
+                    Button {
                         UpdateChecker.open(update.page)
                     } label: {
                         Text("Download").font(.caption)
                     }
+                    .buttonStyle(PressedButtonStyle())
                     .help("Open the release page for \(update.version)")
                 }
-                HoverButton {
+                Button {
                     Task { await UpdateChecker.shared.check() }
                 } label: {
                     Text("Check Now").font(.caption)
                 }
+                .buttonStyle(PressedButtonStyle())
                 .disabled(UpdateChecker.shared.status == .checking)
             }
         }
@@ -356,11 +367,10 @@ struct SettingsView: View {
         .padding(12)
         .frame(height: 92)
         .frame(maxWidth: .infinity)
-        // The popover's own corner, not the widget's. macOS 27 clips popover
-        // content at 19.75 pt and rounds a desktop widget at 30, both measured
-        // off the real windows, and the card is seen inside the popover's
-        // corner rather than next to the widget. At 30 it bulged against the
-        // frame holding it.
+        // The panel's own corner, not the widget's: 16.75 pt continuous, the
+        // corner macOS 27.3 draws on its menu bar panels, against the widget's
+        // 30. The card is seen inside the panel's corner rather than next to
+        // the widget; at 30 it bulged against the frame holding it.
         .background(
             RoundedRectangle(cornerRadius: ClockStyle.panelCornerRadius,
                              style: .continuous)
@@ -374,48 +384,73 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title.uppercased())
                 .font(.system(size: 11, weight: .semibold))
-                .tracking(0.8)
                 .foregroundStyle(.secondary)
             content()
         }
     }
 }
 
-/// Three segments across the full width, in brand red.
-///
-/// SwiftUI's `.segmented` picker sizes itself to its widest label and then
-/// centres what is left over, so `.frame(maxWidth: .infinity)` leaves a gap on
-/// both sides instead of filling the row. Three buttons do fill it, and they
-/// take the brand colour rather than the system's pink-red selection.
+/// Brandbook 7.20: the hour formats as choice buttons across the full width,
+/// the chosen one filled in brand red. Not `.pickerStyle(.segmented)`, which
+/// sizes itself to its widest label and centres what is left over.
 struct HourFormatPicker: View {
     @Binding var selection: ClockHourFormat
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
             ForEach(ClockHourFormat.allCases, id: \.self) { format in
-                let isSelected = selection == format
-                Button { selection = format } label: {
-                    Text(format.displayName)
-                        .font(.system(size: 12))
-                        .foregroundStyle(isSelected ? Color.white : Color.secondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 5)
-                        .background(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(isSelected ? AppColors.brand : Color.white.opacity(0.07))
-                        )
-                        .expandTapTarget()
+                SegmentButton(label: format.displayName, selected: selection == format) {
+                    selection = format
                 }
-                .buttonStyle(.plain)
             }
         }
     }
 }
 
-/// Brandbook 13: a skin swatch has a 3pt radius. The book also gives the
-/// selected one a glow in its own colour; that was dropped on request, because
-/// a row of six saturated swatches with one haloed reads as smeared rather than
-/// selected. The 2pt white border carries the selection on its own.
+/// Brandbook 7.20, copied: one button of a choice row. 12pt semibold whether
+/// chosen or not, 6pt above and below, 6pt corner. No hover; 0.20 while pressed.
+struct SegmentButton: View {
+    let label: String
+    let selected: Bool
+    let action: () -> Void
+
+    /// The 12pt semibold line and the 6pt above and below it. The colour
+    /// swatches take the same, so the two rows are the same height.
+    static let font = Font.system(size: 12, weight: .semibold)
+    static let verticalPadding: CGFloat = 6
+    static let cornerRadius: CGFloat = 6
+
+    var body: some View {
+        Button(action: action) {
+            Text(label)
+                .font(Self.font)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Self.verticalPadding)
+        }
+        .buttonStyle(SegmentStyle(selected: selected))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private struct SegmentStyle: ButtonStyle {
+    let selected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let fill: Color = selected
+            ? AppColors.brand
+            : Color.white.opacity(configuration.isPressed ? 0.20 : 0.10)
+        configuration.label
+            .foregroundStyle(selected ? Color.white : Color.primary)
+            .background(RoundedRectangle(cornerRadius: SegmentButton.cornerRadius, style: .continuous).fill(fill))
+            .contentShape(RoundedRectangle(cornerRadius: SegmentButton.cornerRadius, style: .continuous))
+    }
+}
+
+/// A colour swatch: the corner and the height of the choice buttons (7.20),
+/// decided by Goran on 2026-12-19, so the colour row and the hour row read as
+/// one set of buttons. The custom swatch shows the colour picked with its pen.
 struct SkinSwatch: View {
     let color: Color
     let help: String
@@ -445,21 +480,30 @@ struct SkinSwatch: View {
 
     var body: some View {
         Button(action: action) {
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(color)
-                .frame(height: 24)
+            // As tall as a choice button by construction: the same invisible
+            // 12pt semibold line with the same padding above and below.
+            Text(" ")
+                .font(SegmentButton.font)
+                .foregroundStyle(.clear)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, SegmentButton.verticalPadding)
+                .background(
+                    RoundedRectangle(cornerRadius: SegmentButton.cornerRadius, style: .continuous)
+                        .fill(color)
+                )
                 .overlay(pen)
                 // Selection is the glow, not a border. A white border vanished
                 // on the Classic White swatch, and brandbook 13's glow reads on
                 // every fill because it sits outside the swatch.
                 .overlay(
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    RoundedRectangle(cornerRadius: SegmentButton.cornerRadius, style: .continuous)
                         .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
                         .opacity(isSelected ? 0 : 1)
                 )
                 .shadow(color: isSelected ? color.opacity(0.9) : .clear, radius: 4)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(help)
         .help(help)
     }
 
@@ -478,16 +522,17 @@ struct SkinSwatch: View {
 /// Brandbook 7.2: every popover app carries this in its footer.
 struct LaunchAtLoginToggle: View {
     @State private var isEnabled = SMAppService.mainApp.status == .enabled
-    @State private var isHovered = false
 
     var body: some View {
-        HStack(spacing: 6) {
+        // Brandbook 7.2: 8pt from the label to the drawn switch. Scaled from its
+        // centre, the switch left 12pt of its 54pt layout box empty on the
+        // label's side.
+        HStack(spacing: 8) {
             Text("Open at Login")
                 .font(.caption)
             Toggle("", isOn: $isEnabled)
                 .toggleStyle(.switch)
-                .scaleEffect(0.55)
-                .frame(width: 36, height: 20)
+                .scaleEffect(0.55, anchor: .leading)
                 .tint(AppColors.brand)
                 .labelsHidden()
                 .onChange(of: isEnabled) { _, newValue in
@@ -502,8 +547,7 @@ struct LaunchAtLoginToggle: View {
                     }
                 }
         }
-        .opacity(isHovered ? 1.0 : 0.45)
-        .animation(.easeInOut(duration: 0.2), value: isHovered)
-        .onHover { isHovered = $0 }
+        // The switch keeps a 24pt layout height; the row is held to 16pt (7.2).
+        .frame(height: 16)
     }
 }

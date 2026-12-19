@@ -25,8 +25,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.appearance = NSAppearance(named: .darkAqua)
+        ProcessInfo.processInfo.setValue("Imperator WidgetClock", forKey: "processName")
         NSColorPanel.shared.orderOut(nil)
         setUpStatusItem()
+        // `make readme-screenshot` starts a second copy with --open-panel. It opens
+        // the panel, prints the panel's window number for `screencapture -l`, and
+        // does nothing else: no chronod restart, no dim watch, no update check.
+        if CommandLine.arguments.contains("--open-panel") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                self?.togglePopover()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                    if let number = self?.panel?.windowNumber {
+                        print("panel-window \(number)")
+                        fflush(stdout)
+                    }
+                }
+            }
+            return
+        }
         // A new build of the app means a new build of the widget inside it, and
         // chronod will go on showing the old one until it is restarted.
         WidgetRefresh.afterInstall()
@@ -52,8 +68,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
 
         // A MenuBarPanel rather than an NSPopover. macOS 27 draws its own menu
-        // bar panels as plain rounded rectangles: 17.50 pt corner, no arrow and
-        // no animation, measured off Control Centre's Wi-Fi panel. An NSPopover
+        // bar panels as plain rounded rectangles: a 16.75 pt continuous corner,
+        // no arrow and no animation, measured off Control Centre's Sound panel. An NSPopover
         // draws none of that and exposes none of it for adjustment, and which
         // of its two frames it draws depends on the binary's SDK stamp. See
         // MenuBarPanel.

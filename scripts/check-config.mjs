@@ -133,14 +133,14 @@ for (const path of ['Sources/ImperatorClock/SettingsView.swift',
 const appDelegate = appDelegateSource;
 expect(/AppleAccentColor/.test(appDelegate),
   'the app never pins its accent colour, so system blue can leak in');
-// The panel is drawn rather than taken from NSPopover, because macOS 27 draws
-// its own menu bar panels at a 17.5 pt corner with no arrow and no animation,
-// and an NSPopover matches none of that. See MenuBarPanel.
+// The panel is drawn rather than taken from NSPopover, because macOS 27.3 draws
+// its own menu bar panels with a 16.75 pt continuous corner, no arrow and no
+// animation, and an NSPopover matches none of that. See MenuBarPanel.
 const panelSource = read('Sources/ImperatorClock/MenuBarPanel.swift');
 expect(/MenuBarPanel\(/.test(appDelegate),
   'the app no longer opens a MenuBarPanel, so its panel is not the system shape');
-expect(/cornerRadius: CGFloat = 18\.25/.test(panelSource),
-  'MenuBarPanel.cornerRadius is not 18.25, which is what draws the measured 17.50');
+expect(/cornerRadius: CGFloat = 16\.75/.test(panelSource) && /cornerCurve = \.continuous/.test(panelSource),
+  'MenuBarPanel is not the 16.75 pt continuous corner macOS 27.3 draws on its menu bar panels');
 expect(!/arrowHeight|arrowWidth/.test(panelSource),
   'the panel has grown an arrow back; macOS 27 menu bar panels have none');
 expect(!/NSAnimationContext|animator\(\)/.test(panelSource),
@@ -239,8 +239,8 @@ expect(/setActivationPolicy\(\.accessory\)/.test(read('Sources/ImperatorClock/Ap
 // only checks that nothing has gone back to a literal.
 expect(/containerCornerRadius: CGFloat = 30/.test(styleSource),
   'ClockStyle.containerCornerRadius is not 30, which is what macOS 27 draws round a widget');
-expect(/panelCornerRadius: CGFloat = 17\.5/.test(styleSource),
-  'ClockStyle.panelCornerRadius is not 17.5, which is the corner the panel draws');
+expect(/panelCornerRadius: CGFloat = 16\.75/.test(styleSource),
+  'ClockStyle.panelCornerRadius is not 16.75, which is the corner the panel draws');
 // The radius above is only right while the binary carries the real SDK stamp,
 // so the flag that produces it is part of the same claim. G15 checks the built
 // binary; this catches the Makefile losing the flag.
@@ -309,11 +309,12 @@ expect(/func applicationDidFinishLaunching[\s\S]*UpdateChecker\.shared\.start\(\
 expect(/Toggle\("", isOn: \$checkForUpdates\)/.test(settingsView)
   && /Text\("Check for updates"\)\s*\.font\(\.caption\)/.test(settingsView),
   'the panel has no switch for the update check, or its label is not at .caption');
-// The label row rests dimmed and comes up under the pointer, like the footer's
-// Open at Login. Imperator Hot Corners ships it that way, and a fully lit label
-// beside a dimmed footer toggle read as the wrong colour.
-expect(/Toggle\("", isOn: \$checkForUpdates\)[\s\S]{0,700}?\.hoverDimmed\(\)/.test(settingsView),
-  'the Check for updates row is not dimmed at rest, so it is brighter than the footer toggle');
+// Brandbook 7.1 and 7.2: no hover state anywhere, and the row that holds a
+// switch is held to 16pt so its band has the same 12pt as every other.
+expect(!/hoverDimmed|HoverButton|onHover/.test(stripComments(settingsView)),
+  'something in the panel dims or changes under the pointer');
+expect(/Toggle\("", isOn: \$checkForUpdates\)[\s\S]{0,700}?\.frame\(height: 16\)/.test(settingsView),
+  'the Check for updates row is not held to 16pt, so the UPDATES band is taller than the others');
 // Brandbook 7.4: the switch is scaled from its trailing edge, or it sits about
 // 12 pt in from the edge the row aligns to.
 expect(/scaleEffect\(0\.55, anchor: \.trailing\)/.test(settingsView),
@@ -337,10 +338,10 @@ expect(/@AppStorage\(UpdateChecker\.enabledKey\)/.test(settingsView),
   'the switch does not write the key the checker reads');
 expect(/Text\("Check Now"\)/.test(settingsView),
   'the panel has no Check Now button');
-// Brandbook 7.1: one button style in these panels, and it is HoverButton. The
-// spec this was ported from used .bordered, which is the system style.
-expect(!/buttonStyle\(\.bordered\)/.test(settingsView),
-  'the Updates row uses the system bordered button rather than HoverButton');
+// Brandbook 7.1: one button style in these panels, PressedButtonStyle. The spec
+// this was ported from used .bordered, which is the system style.
+expect(!/buttonStyle\(\.bordered\)/.test(settingsView) && /buttonStyle\(PressedButtonStyle\(\)\)/.test(settingsView),
+  'the Updates row does not use PressedButtonStyle');
 // The row is measured once, when the panel opens, so it has to stay one line
 // tall whatever the check finds. See updatesSection.
 expect(/Text\(updateStatus\)[\s\S]{0,320}?lineLimit\(1\)/.test(settingsView),

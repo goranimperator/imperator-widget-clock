@@ -5,11 +5,6 @@ BUNDLE      = build/$(APP_NAME).app
 APPEX       = $(BUNDLE)/Contents/PlugIns/$(WIDGET_NAME).appex
 DIST        = dist
 ZIP         = $(DIST)/Imperator-WidgetClock-$(VERSION).zip
-BUILD_NUMBER = $(shell git rev-list --count HEAD 2>/dev/null || echo 1)
-# `release` commits before it tags, but every variable expands first, so the
-# tagged build needs the count plus that commit. `dist` alone commits nothing,
-# and there the plain count is right.
-RELEASE_BUILD_NUMBER = $(shell git rev-list --count HEAD 2>/dev/null | awk '{print $$1 + 1}')
 # Monotonic per-build stamp, so every install looks like a new version to WidgetKit.
 # Seconds since a fixed recent epoch: monotonic, and short enough to stay a
 # valid CFBundleVersion. A 14-digit timestamp is rejected and the extension
@@ -55,19 +50,24 @@ optional neon glow, and unlit strokes held at 25 percent so the face reads like 
 a real LCD. With Dim widgets on desktop turned on macOS draws every widget in \
 greyscale, which would turn a colour into its grey, so the face renders white \
 while that setting is on and picks the colour back up when it is off. The \
-settings panel is drawn the way macOS 27 draws its own menu bar panels: a 17.5 \
-point corner, no arrow and no animation. The update check sits \
+settings panel is drawn the way macOS 27.3 draws its own menu bar panels: a \
+16.75 point continuous corner, no arrow and no animation. The update check sits \
 behind an UPDATES accordion at the bottom of the panel, closed until an update \
 turns up and then opening by itself, so a release is never hidden when \
-notifications are off. The label of Check for updates rests dimmed and lights up \
-under the pointer, like Open at Login, and the panel re-measures itself when the \
-accordion opens so the footer is never clipped. The app has a new icon: the \
+notifications are off, and the panel re-measures itself when the accordion \
+opens so the footer is never clipped. The app has a new icon: the \
 sigil over the dim unlit digits of the clock.
 GATEKEEPER = Signed with a self-signed certificate and not notarized, so \
 Gatekeeper blocks the first launch: right-click the app and choose Open, or run \
 \`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`.
 
-.PHONY: all build clean run install preview dist release check-version gates
+# `check-version` and `release` come from imperator.mk, the release part every
+# Imperator app shares. Both Info.plist files move together: the appex version is
+# what chronod caches a widget's descriptors against.
+RELEASE_NOTES = $(NOTES) $(GATEKEEPER)
+RELEASE_PLISTS = Resources/Info.plist Resources/WidgetInfo.plist
+
+.PHONY: all build clean run install preview dist gates readme-screenshot
 
 all: build
 
@@ -125,6 +125,21 @@ install: build
 
 run: build
 	open "$(BUNDLE)"
+
+# Replace the README's panel picture with the real panel, captured from its own
+# window (material and corners included, not a render). The copy started here
+# opens the panel through --open-panel and does nothing else: no chronod
+# restart, no dim watch, no update check. The terminal that runs it needs Screen
+# Recording, because screencapture -l does the capture.
+readme-screenshot: build
+	@"$(BUNDLE)/Contents/MacOS/$(BINARY_NAME)" --open-panel > build/readme-shot.log & \
+	pid=$$!; \
+	for i in $$(seq 1 20); do sleep 0.5; grep -q panel-window build/readme-shot.log && break; done; \
+	win=$$(sed -n 's/^panel-window //p' build/readme-shot.log); \
+	if [ -z "$$win" ]; then kill $$pid; echo "no panel window reported"; exit 1; fi; \
+	screencapture -x -o -l $$win Resources/SettingsPanel.png; \
+	kill $$pid; \
+	echo "Saved: Resources/SettingsPanel.png (window $$win)"
 
 # Renders the face to PNGs for visual review. Nothing here ships.
 preview:
@@ -185,9 +200,6 @@ gates: build
 clean:
 	rm -rf build dist
 
-check-version:
-	@test -n "$(VERSION)" || { echo "Usage: make $(MAKECMDGOALS) VERSION=1.0.0"; exit 1; }
-
 # Build a distributable zip. Safe -- touches nothing in git, nothing on the remote.
 dist: check-version build
 	@mkdir -p $(DIST)
@@ -207,21 +219,4 @@ dist: check-version build
 	ditto -c -k --sequesterRsrc --keepParent "$(BUNDLE)" "$(ZIP)"
 	@echo "Packaged: $(ZIP)"
 
-# Bump version, commit, tag, push, publish the GitHub release with the zip attached.
-release: check-version
-	@git diff --quiet && git diff --cached --quiet || { echo "Working tree dirty -- commit first."; exit 1; }
-	/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $(VERSION)" Resources/Info.plist
-	/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $(RELEASE_BUILD_NUMBER)" Resources/Info.plist
-	/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $(VERSION)" Resources/WidgetInfo.plist
-	/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $(RELEASE_BUILD_NUMBER)" Resources/WidgetInfo.plist
-	$(MAKE) dist VERSION=$(VERSION) BUILD_NUMBER=$(RELEASE_BUILD_NUMBER)
-	git add Resources/Info.plist Resources/WidgetInfo.plist
-	git commit -m "Release v$(VERSION)"
-	git tag -a v$(VERSION) -m "$(APP_NAME) $(VERSION)"
-	git push origin HEAD
-	git push origin v$(VERSION)
-	gh release create v$(VERSION) \
-		--title "$(APP_NAME) $(VERSION)" \
-		--notes "$(NOTES) $(GATEKEEPER)" \
-		"$(ZIP)#$(APP_NAME) $(VERSION) (macOS)"
-	@echo "Released v$(VERSION)"
+include imperator.mk

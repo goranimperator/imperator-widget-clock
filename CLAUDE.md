@@ -277,19 +277,31 @@ forces a timeline reload.
 
 Follow the `imperator-release` skill. Audit first, tag last, never without
 Goran's explicit word in that message. `release` bumps **both** `Info.plist`
-files; the appex version has to move with the app.
+files; the appex version has to move with the app. `check-version` and `release`
+come from `imperator.mk`, the release part every Imperator app shares, copied
+from the brandbook (`docs/drafts/templates/imperator.mk` in
+`imperator-apps-brandbook`); change it there, not here. `RELEASE_PLISTS` in the
+Makefile names both plists and `RELEASE_NOTES` is `NOTES` plus the Gatekeeper
+line, so `make release VERSION=x NOTES="..."` still works. `make
+readme-screenshot` retakes `Resources/SettingsPanel.png` from the real panel
+(`--open-panel`, which restarts nothing and checks for nothing).
 
 ## The settings panel
 
 Built to the Imperator apps brandbook (`~/Code/imperator/imperator-apps-brandbook`):
 header, divider, scrolling content, divider, footer; 340pt wide; forced dark;
-every toggle a brand-red `.switch` at 0.55 scale in a 36x20 frame. Three details
-had to deviate or be built by hand:
+every band 16pt at the sides and 12pt above and below; every toggle a brand-red
+`.switch` at 0.55 scale with no frame, scaled from its trailing edge at the end of
+a row and from its leading edge beside the Open at Login label, in a row held to
+16pt. No hover anywhere: buttons are `PressedButtonStyle`. The header glyph is the
+18pt canvas pulled out by its 1pt margin, so it sits 16pt from the edge and 8pt
+from the name as drawn, and the header is 40pt. Three details had to deviate or
+be built by hand:
 
 1. **The panel is drawn, not an `NSPopover`.** `MenuBarPanel` is a borderless
    `NSPanel` with an `NSVisualEffectView` on the `.popover` material, rounded at
-   17.5 pt with no arrow and no animation, which is what macOS 27 puts under a
-   menu bar item. Every Imperator menu bar app draws the same one. It also owns
+   16.75 pt continuous with no arrow and no animation, which is what macOS 27.3
+   puts under a menu bar item. Every Imperator menu bar app draws the same one. It also owns
    the click-outside dismissal, and `shouldCloseOnOutsideClick` is how this app
    keeps it from closing on the colour wheel: `NSColorPanel` is a window of its
    own, so every click in it is a click outside the panel, and closing there left
@@ -299,9 +311,12 @@ had to deviate or be built by hand:
    row, and inside an `.accessory` app's popover clicking it focuses the well
    without bringing the panel up. `ColorPanelController` sets the target, calls
    `NSApp.activate` and orders the panel front itself.
-3. **`HourFormatPicker` replaces `.pickerStyle(.segmented)`.** The system control
-   sizes itself to its widest label and centres the remainder, so it will not
-   fill the row.
+3. **`HourFormatPicker` is brandbook 7.20's choice buttons** (`SegmentButton`),
+   not `.pickerStyle(.segmented)`, which sizes itself to its widest label and
+   centres the remainder, so it will not fill the row. The colour swatches take
+   the same corner (6pt) and height (27pt, measured), decided by Goran on
+   2026-12-19, so the two rows read as one set of buttons; the swatch row is
+   spaced 6pt like the choice row.
 
 The swatch row follows brandbook 13: the selected swatch glows in its own
 colour and carries no border. A white border was tried instead and had to go,
@@ -333,7 +348,7 @@ top edge and it contaminates the profile.
 | shape | radius | who draws it |
 | --- | --- | --- |
 | medium desktop widget | 30.00 pt | macOS |
-| Control Centre's Wi-Fi panel, the menu bar's own | 17.50 pt | macOS |
+| Control Centre's Sound panel, the menu bar's own (macOS 27.3) | 16.75 pt continuous | macOS |
 | titled window, Notes and the About panel alike | 17.25 pt | macOS |
 | `NSPopover`, binary stamped `sdk 27.0` | 26.25 pt outer, 19.75 clip | macOS |
 | `NSPopover`, binary stamped `sdk 14.0` | 9.50 pt | macOS |
@@ -365,12 +380,13 @@ changed. See `PLATFORM_STAMP` in the Makefile and G15.
 
 Two constants carry this. `ClockStyle.containerCornerRadius` is 30, the widget's
 own shape, used by the review render: the widget has nothing around it, so it
-answers to macOS and nothing else. `ClockStyle.panelCornerRadius` is 17.5, used
+answers to macOS and nothing else. `ClockStyle.panelCornerRadius` is 16.75, used
 by the preview card in the panel, because the card sits inside the panel's corner
-and the two are read against each other. `MenuBarPanel.cornerRadius` is 18.25
-rather than 17.5, because an `NSVisualEffectView` blends its edge and draws about
-0.75 pt tighter than the radius it is given: at 17.5 the panel measured 16.75, at
-18.25 it measures 17.50, which is the Wi-Fi panel exactly.
+and the two are read against each other. `MenuBarPanel.cornerRadius` is the same
+16.75, continuous: read on the alpha silhouette of a `screencapture -o -l` capture,
+the effect view draws exactly the radius it is given, and the panel matches
+Control Centre's Sound panel within 0.24 px rms (brandbook 6.1). Until 2026-12-19
+these were 17.5 and 18.25 circular, fitted on macOS 27.0's Wi-Fi panel.
 
 Before this the widget's shape carried three numbers: 24 in `ClockStyle`, 20 in
 the review render and 10 in the popover preview. `G14` and `--verify-corner`
@@ -500,11 +516,10 @@ settings window. Four things about it are easy to get wrong:
    where it is. Without it the panel keeps the height it opened at and clips the
    footer. This is the one addition to `MenuBarPanel` that the other Imperator
    copies do not have.
-4. **The label row rests at 45% and comes up under the pointer**, like Open at
-   Login in the footer, which Imperator Hot Corners ships. The status line below
-   it is not dimmed: it carries the answer the row is open for. The status stays
-   one line, since a wrapping status is exactly what changes the height when
-   Check Now is pressed.
+4. **No hover state on the rows** (brandbook 7.1): the label row is held to 16pt
+   like every row with a switch, and nothing dims or changes under the pointer.
+   The status stays one line, since a wrapping status is exactly what changes the
+   height when Check Now is pressed.
 
 The accordion's title and the status line use `.primary` while an update is
 waiting, where the book says brand red: #A01818 measured 1.04:1 on this panel.

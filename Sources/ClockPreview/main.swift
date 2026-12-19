@@ -347,7 +347,7 @@ func commandVerifyGaps() throws {
 /// gets the previous generation of frame and clips at 9.5 instead, so the
 /// stamp, not the OS, decides which frame a popover gets.
 let macOSWidgetCornerRadius: CGFloat = 30
-let macOSPanelCornerRadius: CGFloat = 17.5
+let macOSPanelCornerRadius: CGFloat = 16.75   // macOS 27.3, continuous (brandbook 6.1)
 
 /// The corner radius of a rendered shape, read back out of its own pixels.
 ///

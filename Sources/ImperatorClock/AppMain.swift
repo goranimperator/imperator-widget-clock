@@ -40,7 +40,9 @@ struct ImperatorClockApp {
         // launched a second copy of the app with a second menu bar icon. A
         // check that is run against an older installed binary, which is exactly
         // when a flag is unrecognised, must not do that.
-        if let unknown = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
+        // `--open-panel` is the one flag that runs the app: `make readme-screenshot`
+        // uses it, and AppDelegate handles it.
+        if let unknown = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && $0 != "--open-panel" }) {
             FileHandle.standardError.write(
                 "ImperatorClock: unknown option \(unknown)\n"
                     .data(using: .utf8)!
@@ -49,6 +51,7 @@ struct ImperatorClockApp {
                 + "[--group-check|--widget-status|--icon-check|--about-check|--dim-check"
                 + "|--update-check]\n"
                 + "       ImperatorClock --report <absolute path>\n"
+                + "       ImperatorClock --open-panel\n"
             FileHandle.standardError.write(usage.data(using: .utf8)!)
             exit(2)
         }

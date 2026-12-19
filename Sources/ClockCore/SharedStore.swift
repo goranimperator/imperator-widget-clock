@@ -29,20 +29,22 @@ public struct ClockPreferences: Codable, Equatable, Sendable {
     /// is missing, or present with a value this build does not recognise, must
     /// cost only that one setting. `decodeIfPresent` throws on the second case,
     /// which would fail the whole initialiser and silently reset the lot, so
-    /// each read is wrapped.
+    /// each read is wrapped. `try?` flattens `decodeIfPresent`'s optional, so a
+    /// read that throws and a key that is absent both come back nil and take
+    /// the default.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        skin = (try? container.decodeIfPresent(ClockSkin.self, forKey: .skin)) as? ClockSkin ?? .white
+        skin = (try? container.decodeIfPresent(ClockSkin.self, forKey: .skin)) ?? .white
         let storedHex = (try? container.decodeIfPresent(String.self, forKey: .customHex))
-            as? String ?? ClockSkin.defaultCustomHex
+            ?? ClockSkin.defaultCustomHex
         customHex = ClockSkin.legacyCustomHexes.contains {
             storedHex.caseInsensitiveCompare($0) == .orderedSame
         } ? ClockSkin.defaultCustomHex : storedHex
-        neon = (try? container.decodeIfPresent(Bool.self, forKey: .neon)) as? Bool ?? false
+        neon = (try? container.decodeIfPresent(Bool.self, forKey: .neon)) ?? false
         hourFormat = (try? container.decodeIfPresent(ClockHourFormat.self, forKey: .hourFormat))
-            as? ClockHourFormat ?? .system
+            ?? .system
         widgetsDimmed = (try? container.decodeIfPresent(Bool.self, forKey: .widgetsDimmed))
-            as? Bool ?? false
+            ?? false
     }
 
     /// The colour that was picked.

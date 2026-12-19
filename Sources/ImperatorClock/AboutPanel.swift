@@ -73,7 +73,6 @@ enum AboutPanel {
 
 /// Brandbook 10.3, in its order: icon, name, version, copyright, website.
 struct AboutView: View {
-    @State private var isLinkHovered = false
 
     /// Both read from the bundle, so the panel cannot claim a version the build
     /// does not carry.
@@ -123,19 +122,19 @@ struct AboutView: View {
                 .font(.caption)
                 .foregroundStyle(.tertiary)
 
-            // A Button rather than a Text with a tap gesture: a tap gesture is
-            // reachable by the mouse alone, and this is the one link in the app.
+            // Brandbook 10.3: grey like the version line, never red, never
+            // underlined, no hover. A Button rather than a Text with a tap
+            // gesture, which the mouse alone can reach, and rather than a Link,
+            // which turns the pointer into a pointing hand.
             Button {
                 NSWorkspace.shared.open(AboutView.websiteURL)
             } label: {
-                Text("goranimperator.com")
+                Text("www.goranimperator.com")
                     .font(.caption)
-                    .foregroundStyle(AppColors.brand)
-                    .underline(isLinkHovered)
+                    .foregroundStyle(.secondary)
             }
-            .buttonStyle(.plain)
-            .onHover { isLinkHovered = $0 }
-            .help("Open goranimperator.com")
+            .buttonStyle(PressedButtonStyle())
+            .help("Open www.goranimperator.com")
         }
         .padding(24)
         .frame(width: AboutPanel.width)

@@ -13,45 +13,22 @@ extension View {
     func expandTapTarget() -> some View {
         contentShape(Rectangle())
     }
-
-    /// Full opacity under the pointer, 45% at rest: the footer's Open at Login
-    /// and the label row of the Updates accordion share it, so the two switches
-    /// read as the same kind of control.
-    func hoverDimmed() -> some View {
-        modifier(HoverDimmed())
-    }
 }
 
-private struct HoverDimmed: ViewModifier {
-    @State private var isHovered = false
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(isHovered ? 1.0 : 0.45)
-            .animation(.easeInOut(duration: 0.2), value: isHovered)
-            .onHover { isHovered = $0 }
-    }
-}
-
-/// Brandbook 7.1: the one interactive button style. Dim until hovered.
-struct HoverButton<Label: View>: View {
-    let action: () -> Void
-    @ViewBuilder let label: () -> Label
-    @State private var isHovered = false
-
-    var body: some View {
-        Button(action: action) { label() }
-            .buttonStyle(.plain)
+/// Brandbook 7.1: full opacity at rest, 0.7 only while pressed. No hover state
+/// anywhere: no tint, no dimming, no animation.
+struct PressedButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
             .foregroundStyle(.primary)
-            .opacity(isHovered ? 1.0 : 0.45)
-            .animation(.easeInOut(duration: 0.2), value: isHovered)
-            .onHover { isHovered = $0 }
+            .opacity(configuration.isPressed ? 0.7 : 1.0)
     }
 }
 
-/// Brandbook 7.2: a switch, tinted brand red, at 0.55 scale in a 36x20 frame.
-/// The label sits on the left and the switch on the right, so every toggle in
-/// the popover lines up on the same two columns whatever its nesting.
+/// Brandbook 7.2: a switch, tinted brand red, at 0.55 scale with no frame. The
+/// label sits on the left and the switch on the right, scaled from its trailing
+/// edge so the drawn switch lands on the row's padding, and the row is held to
+/// 16pt so its band has the same 12pt as every other.
 struct BrandToggle: View {
     let title: String
     @Binding var isOn: Bool
@@ -71,11 +48,11 @@ struct BrandToggle: View {
             Spacer(minLength: 8)
             Toggle("", isOn: $isOn)
                 .toggleStyle(.switch)
-                .scaleEffect(0.55)
-                .frame(width: 36, height: 20)
+                .scaleEffect(0.55, anchor: .trailing)
                 .tint(AppColors.brand)
                 .labelsHidden()
         }
+        .frame(height: 16)
         .expandTapTarget()
         .help(help ?? "")
     }

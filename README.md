@@ -103,11 +103,11 @@ book, and `--about-check` measures it rather than trusting it.
 
 The panel itself is drawn rather than taken from `NSPopover`, because neither
 frame an `NSPopover` draws on macOS 27 is the one the system puts under a menu
-bar item: measured on the real windows, Control Centre's Wi-Fi panel rounds at
-17.5 pt, while an `NSPopover` rounds at 26.25 or at 9.5 depending on the SDK
-stamp in the binary. `MenuBarPanel` is the same 17.5 pt surface every Imperator
-menu bar app draws, with no arrow and no animation, which is also what macOS
-does.
+bar item: measured on the real windows, the menu bar panels of macOS 27.3 have a
+continuous corner of 16.75 pt, while an `NSPopover` rounds at 26.25 or at 9.5
+depending on the SDK stamp in the binary. `MenuBarPanel` is the same 16.75 pt
+continuous surface every Imperator menu bar app draws, with no arrow and no
+animation, which is also what macOS does.
 
 ## Updates
 
@@ -290,9 +290,21 @@ Gatekeeper instructions are appended either way.
 
 `dist` is safe and touches nothing in git or on the remote. `release` bumps both
 `Info.plist` files, commits, tags, pushes and publishes a GitHub release with
-the zip attached. Both plists have to move together: the appex version is what
+the zip attached. It comes from `imperator.mk`, the release part every Imperator
+app shares, and checks everything before it changes anything: a clean tree, the
+branch `main`, a version `x.y.z` or `x.y.z.w` newer than the last tag, `gh`
+signed in, and neither the tag nor the release already there. Tags are `v` plus
+the version (`v1.0.0`, or `v1.0.0.1` for a small fix). Both plists have to move together: the appex version is what
 chronod caches a widget's descriptors against, so a version that never changes
 means a reinstall keeps the old configuration.
+
+```bash
+make readme-screenshot
+```
+
+Replaces `Resources/SettingsPanel.png` with the real panel, captured from its own
+window. The copy it starts does nothing else: no chronod restart, no update
+check. The terminal that runs it needs Screen Recording permission.
 
 Signing uses the self-signed `Imperator Dev` identity rather than ad-hoc. The
 login item registration is keyed to the bundle's designated requirement, and
