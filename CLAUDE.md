@@ -375,8 +375,9 @@ This app shipped stamped `sdk 14.0` until the Makefile started stamping the real
 SDK, because SwiftPM takes that field from `platforms:` rather than from the SDK
 it compiled against. It was drawing macOS 14 era controls on macOS 27: the old
 popover frame, and the narrow switch with a round knob instead of today's
-capsule. The minimum still says macOS 14, so nothing about where the app installs
-changed. See `PLATFORM_STAMP` in the Makefile and G15.
+capsule. The app's minimum is macOS 27.3 (Goran, 2026-12-19); the widget extension
+keeps its macOS 14 stamp, `WIDGET_MACOS`, for its ghosts. See `PLATFORM_STAMP` in the
+Makefile and G15.
 
 Two constants carry this. `ClockStyle.containerCornerRadius` is 30, the widget's
 own shape, used by the review render: the widget has nothing around it, so it

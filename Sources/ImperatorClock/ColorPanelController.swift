@@ -34,7 +34,7 @@ final class ColorPanelController: NSObject {
         panel.setTarget(self)
         panel.setAction(#selector(colorChanged(_:)))
         isDriving = true
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         panel.makeKeyAndOrderFront(nil)
     }
 

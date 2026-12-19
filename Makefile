@@ -20,11 +20,15 @@ STAMP = $(shell echo $$(( $$(date +%s) - 1750000000 )))
 # 19.75 pt macOS 27 draws. That is why this app's popover looked unlike every
 # other Imperator app on the same machine.
 #
-# The minimum stays MIN_MACOS, so the app still installs on macOS 14. Only the
-# sdk field moves, through the linker. Verify on the built binary:
+# The minimum is MIN_MACOS, macOS 27.3 as for every Imperator app. The sdk field
+# moves separately, through the linker. Verify on the built binary:
 #
 #   vtool -show-build-version "build/Imperator WidgetClock.app/Contents/MacOS/ImperatorClock"
-MIN_MACOS   = 14.0
+MIN_MACOS   = 27.3
+# The widget extension keeps the macOS 14 stamp it was built for: on a newer
+# stamp WidgetKit draws every segment the same flat grey and the face loses its
+# unlit ghosts (see the bundle recipe and G15).
+WIDGET_MACOS = 14.0
 SDK_VERSION = $(shell xcrun --sdk macosx --show-sdk-version)
 PLATFORM_STAMP = -Xlinker -platform_version -Xlinker macos \
 	-Xlinker $(MIN_MACOS) -Xlinker $(SDK_VERSION)
@@ -56,7 +60,7 @@ behind an UPDATES accordion at the bottom of the panel, closed until an update \
 turns up and then opening by itself, so a release is never hidden when \
 notifications are off, and the panel re-measures itself when the accordion \
 opens so the footer is never clipped. The app has a new icon: the \
-sigil over the dim unlit digits of the clock.
+sigil over the dim unlit digits of the clock. Requires macOS 27.3.
 GATEKEEPER = Signed with a self-signed certificate and not notarized, so \
 Gatekeeper blocks the first launch: right-click the app and choose Open, or run \
 \`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`.
@@ -93,7 +97,7 @@ build:
 	# the new WidgetKit flattens the two layers. Not chased further, because the
 	# app is where the popover lives and the extension draws no popover, so the
 	# two binaries have no reason to agree.
-	vtool -set-build-version macos $(MIN_MACOS) $(MIN_MACOS) -replace \
+	vtool -set-build-version macos $(WIDGET_MACOS) $(WIDGET_MACOS) -replace \
 		-output "$(APPEX)/Contents/MacOS/$(WIDGET_NAME)" \
 		"$(APPEX)/Contents/MacOS/$(WIDGET_NAME)"
 	cp Resources/WidgetInfo.plist "$(APPEX)/Contents/Info.plist"

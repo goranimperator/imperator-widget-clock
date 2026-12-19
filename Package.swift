@@ -5,7 +5,7 @@ import PackageDescription
 let package = Package(
     name: "ImperatorClock",
     platforms: [
-        .macOS(.v14)
+        .macOS("27.3")
     ],
     targets: [
         // Shared seven-segment renderer, skins and neon styling. Used by the app,

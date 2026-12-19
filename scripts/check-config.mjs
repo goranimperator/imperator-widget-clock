@@ -197,7 +197,7 @@ expect(/dismissPopover\(\)/.test(settingsView),
 const aboutPanel = read('Sources/ImperatorClock/AboutPanel.swift');
 expect(/hidesOnDeactivate = false/.test(aboutPanel),
   'the About panel hides on deactivate, so it vanishes on the first click outside');
-expect(/NSApp\.activate\(ignoringOtherApps: true\)/.test(aboutPanel),
+expect(/NSApp\.activate\(\)/.test(aboutPanel),
   'the About panel is never activated, so it opens behind the frontmost app');
 expect(/setContentSize\(/.test(aboutPanel) && /layoutSubtreeIfNeeded\(\)/.test(aboutPanel),
   'the panel does not lay out and re-assert its size, so it opens 0pt tall');
@@ -249,8 +249,8 @@ expect(/PLATFORM_STAMP/.test(read('Makefile')) && /platform_version/.test(read('
 // And the extension has to keep the old one: on the new stamp WidgetKit drew
 // every segment the same flat grey, which erases the unlit ghosts the face is
 // made of. G15 checks the built binaries; this catches the recipe losing it.
-expect(/vtool -set-build-version macos \$\(MIN_MACOS\)/.test(read('Makefile')),
-  'the widget appex is no longer stamped back to MIN_MACOS, so the face loses its ghosts');
+expect(/vtool -set-build-version macos \$\(WIDGET_MACOS\) \$\(WIDGET_MACOS\)/.test(read('Makefile')),
+  'the widget appex is no longer stamped back to WIDGET_MACOS, so the face loses its ghosts');
 // The card sits inside the popover's own corner and is read against it, so it
 // takes the popover's radius rather than the widget's.
 expect(/RoundedRectangle\(cornerRadius: ClockStyle\.panelCornerRadius/.test(settingsView),

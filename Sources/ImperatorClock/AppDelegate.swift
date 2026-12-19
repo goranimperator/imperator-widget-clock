@@ -102,13 +102,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // leftover from window restoration rather than something the user
             // opened.
             NSColorPanel.shared.orderOut(nil)
+            LaunchAtLogin.shared.refresh()
             panel.show(from: button)
             // The panel hides itself when the app deactivates, and an
             // .accessory app is inactive until something activates it. Without
             // this the panel is created, sized and ordered front, and then
             // hidden before it is ever drawn: the window exists with
             // `onscreen=false` and nothing appears under the icon.
-            NSApp.activate(ignoringOtherApps: true)
+            NSApp.activate()
             panel.makeKey()
         }
     }
