@@ -331,8 +331,11 @@ expect(/updatesExpanded\.toggle\(\)\s*layoutChanged\(\)/.test(settingsView),
   'the Updates accordion does not tell the panel to re-measure after it toggles');
 expect(!/withAnimation/.test(stripComments(settingsView)),
   'the Updates accordion animates, which leaves the panel open around an empty gap while it resizes');
+// The call may wait a run-loop turn in DispatchQueue.main.async, so SwiftUI has
+// laid the accordion out before the panel measures it.
 expect(/func layoutChanged\(\)/.test(panelSource)
-  && /layoutChanged: \{ \[weak self\] in self\?\.panel\?\.layoutChanged\(\) \}/.test(appDelegate),
+  && /layoutChanged: \{ \[weak self\] in\s*(?:DispatchQueue\.main\.async \{\s*self\?\.panel\?\.layoutChanged\(\)\s*\}|self\?\.panel\?\.layoutChanged\(\))\s*\}/
+    .test(stripComments(appDelegate)),
   'nothing re-measures the panel when the Updates accordion opens');
 expect(/@AppStorage\(UpdateChecker\.enabledKey\)/.test(settingsView),
   'the switch does not write the key the checker reads');

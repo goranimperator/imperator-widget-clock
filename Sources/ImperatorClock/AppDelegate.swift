@@ -76,7 +76,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             content: SettingsView(
                 settings: settings,
                 dismissPopover: { [weak self] in self?.panel?.close() },
-                layoutChanged: { [weak self] in self?.panel?.layoutChanged() }
+                layoutChanged: { [weak self] in
+                    // The accordion has just changed state: measure after SwiftUI lays it out.
+                    DispatchQueue.main.async { self?.panel?.layoutChanged() }
+                }
             ),
             width: SettingsView.width
         )

@@ -41,7 +41,10 @@ enum WidgetRefresh {
     /// `killall chronod`, run rather than signalled: finding the daemon's pid
     /// means walking the process list, and the tool that already does it ships
     /// with the system.
-    static func restartChronod() {
+    ///
+    /// `nonisolated` because it touches no main actor state and `afterInstall`
+    /// takes it as a plain `() -> Void`.
+    nonisolated static func restartChronod() {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
         process.arguments = ["chronod"]

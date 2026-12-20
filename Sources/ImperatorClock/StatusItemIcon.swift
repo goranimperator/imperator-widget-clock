@@ -18,7 +18,10 @@ import AppKit
 /// measurement is what made this icon a third too tall on screen once.
 enum StatusItemIcon {
     /// Brandbook 8.1: 18 x 18pt, template, in a `.squareLength` status item.
-    static func make(size: CGFloat = 18) -> NSImage {
+    ///
+    /// `nonisolated` because AppKit may call the drawing handler below on any
+    /// thread the image is drawn on, and a main actor closure would trap there.
+    nonisolated static func make(size: CGFloat = 18) -> NSImage {
         // The terminal symbol's frame, measured off it at 16x: it inks
         // 15.8125 x 11.9375 pt with a 1.0625 pt stroke, and its corner profile
         // fits an outer radius of about 1.7.

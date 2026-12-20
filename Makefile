@@ -165,7 +165,7 @@ gates: build
 	@vtool -show-build-version "$(BUNDLE)/Contents/MacOS/$(BINARY_NAME)" \
 		| grep -q "sdk $(SDK_VERSION)" \
 		&& vtool -show-build-version "$(APPEX)/Contents/MacOS/$(WIDGET_NAME)" \
-		| grep -q "sdk $(MIN_MACOS)" && echo G15_SDK_STAMP_OK
+		| grep -q "sdk $(WIDGET_MACOS)" && echo G15_SDK_STAMP_OK
 	@codesign --verify --deep --strict "$(BUNDLE)" \
 		&& codesign --verify --strict "$(APPEX)" && echo G5_SIGN_OK
 	@pluginkit -mAv -p com.apple.widgetkit-extension 2>/dev/null \

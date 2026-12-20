@@ -1,4 +1,5 @@
 import ClockCore
+import Combine
 import Foundation
 import SwiftUI
 import WidgetKit
