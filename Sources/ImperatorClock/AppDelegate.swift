@@ -109,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // this the panel is created, sized and ordered front, and then
             // hidden before it is ever drawn: the window exists with
             // `onscreen=false` and nothing appears under the icon.
-            NSApp.activate()
+            NSApp.activate(ignoringOtherApps: true)
             panel.makeKey()
         }
     }

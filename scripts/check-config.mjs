@@ -197,7 +197,7 @@ expect(/dismissPopover\(\)/.test(settingsView),
 const aboutPanel = read('Sources/ImperatorClock/AboutPanel.swift');
 expect(/hidesOnDeactivate = false/.test(aboutPanel),
   'the About panel hides on deactivate, so it vanishes on the first click outside');
-expect(/NSApp\.activate\(\)/.test(aboutPanel),
+expect(/NSApp\.activate\(ignoringOtherApps: true\)/.test(aboutPanel),
   'the About panel is never activated, so it opens behind the frontmost app');
 expect(/setContentSize\(/.test(aboutPanel) && /layoutSubtreeIfNeeded\(\)/.test(aboutPanel),
   'the panel does not lay out and re-assert its size, so it opens 0pt tall');
