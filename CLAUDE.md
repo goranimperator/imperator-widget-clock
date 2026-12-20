@@ -323,7 +323,7 @@ colour and carries no border. A white border was tried instead and had to go,
 because Classic White is a pure white fill and the selection became invisible
 on exactly one swatch. The glow sits outside the fill, so it reads on all six.
 
-The custom swatch carries Lucide's `pen`, because five swatches that only
+The custom swatch carries Apple's `pencil` symbol, because five swatches that only
 select and a sixth that also edits look identical until you click one. Only
 that swatch gets it: a pen on a preset promises an edit that is not there. The
 pen is black or white, whichever WCAG contrast says is readable on the colour

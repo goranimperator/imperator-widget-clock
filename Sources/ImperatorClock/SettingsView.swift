@@ -501,11 +501,11 @@ struct SkinSwatch: View {
 
     @ViewBuilder
     private var pen: some View {
-        if showsPen, let components, let glyph = PenIcon.glyph {
+        if showsPen, let components {
             // Black on a pale colour, white on a dark one. A fixed ink would
             // disappear at one end of the wheel or the other.
-            Image(nsImage: glyph)
-                .renderingMode(.template)
+            Image(systemName: "pencil")
+                .font(.system(size: 11))
                 .foregroundStyle(PenIcon.ink(on: components))
         }
     }
