@@ -19,13 +19,13 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.1.4.3</string>
+	<string>1.2.0.0</string>
 	<key>CFBundleSupportedPlatforms</key>
 	<array>
 		<string>MacOSX</string>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>77</string>
+	<string>79</string>
 	<key>DTPlatformName</key>
 	<string>macosx</string>
 	<key>DTSDKName</key>
