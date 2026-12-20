@@ -1,4 +1,3 @@
-import ClockCore
 import Foundation
 import WidgetKit
 

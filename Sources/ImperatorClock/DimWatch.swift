@@ -18,7 +18,6 @@ final class DimWatch {
     static let interval: TimeInterval = 3
 
     private let settings: ClockSettings
-    private var timer: Timer?
     private let defaults: UserDefaults?
 
     init(settings: ClockSettings,
@@ -36,12 +35,6 @@ final class DimWatch {
         // The popover blocks the default run loop mode while it is up, and the
         // setting can change behind it.
         RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
-    }
-
-    func stop() {
-        timer?.invalidate()
-        timer = nil
     }
 
     /// The raw value, or nil when the key is absent.

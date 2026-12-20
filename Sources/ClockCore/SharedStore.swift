@@ -88,8 +88,6 @@ public struct ClockPreferences: Codable, Equatable, Sendable {
 /// That exception is a plain entitlement: unlike an App Group it is not checked
 /// against a team ID, so a self-signed build can carry it.
 public enum SharedStore {
-    public static let widgetBundleID = "com.goranimperator.ImperatorClock.ClockWidget"
-
     /// The path the entitlement names, relative to the real home. Keep the two
     /// in step: the sandbox grants exactly this prefix and nothing else.
     public static let homeRelativePath = "Library/Application Support/ImperatorClock"

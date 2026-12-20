@@ -27,8 +27,6 @@ public enum WidgetDimming: Sendable {
     public static let domain = "com.apple.widgets"
     public static let key = "widgetAppearance"
 
-    /// Measured: the value present while Apple's widgets render greyscale.
-    public static let dimmedRawValue = 0
     /// Measured: the value written by Never.
     public static let neverRawValue = 1
 

@@ -330,15 +330,6 @@ struct SettingsView: View {
 
     // MARK: - Custom colour
 
-    /// The raw picked colour, for seeding the colour wheel. The swatch shows
-    /// `flatLitColor` instead, because that is what the face draws: a dark pick
-    /// comes back near-white on the clock, and a swatch showing the raw value
-    /// would contradict the preview sitting right above it.
-    private var customColor: Color {
-        let c = ClockSkin.components(fromHex: settings.customHex)
-        return Color(.sRGB, red: c.red, green: c.green, blue: c.blue, opacity: 1)
-    }
-
     /// Picking a colour also selects the custom swatch: choosing a colour and
     /// then not seeing it is the single most confusing thing this panel can do.
     private func applyCustom(_ hex: String) {

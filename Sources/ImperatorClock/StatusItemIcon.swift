@@ -8,24 +8,15 @@ import AppKit
 /// between pixels and the glyph turns to mush. A seven-segment colon inside a
 /// display frame lands on whole pixels at any scale and says clock at 18pt.
 ///
-/// The frame is not redrawn from measurements. It is `apple.terminal`, the
-/// symbol imperator-finder-terminal puts in its status item, drawn here and
-/// then hollowed out: the two apps are then the same box with different
-/// contents, and they stay that way when macOS changes the symbol.
+/// The frame is `apple.terminal`'s, the symbol imperator-finder-terminal puts in
+/// its status item: measured off it, drawn here on whole points and hollowed
+/// out, so the two apps read as the same box with different contents.
 ///
 /// Drawn at the symbol's natural size, centred, not stretched to fill the
 /// canvas. `draw(in:)` into a larger rect scales a symbol up, and the menu bar
 /// does not: it draws the symbol at its own point size. Matching a stretched
 /// measurement is what made this icon a third too tall on screen once.
 enum StatusItemIcon {
-    private static var symbol: NSImage? {
-        let base = NSImage(systemSymbolName: "apple.terminal", accessibilityDescription: nil)
-            ?? NSImage(systemSymbolName: "terminal", accessibilityDescription: nil)
-        guard let image = base?.copy() as? NSImage else { return nil }
-        image.isTemplate = true
-        return image
-    }
-
     /// Brandbook 8.1: 18 x 18pt, template, in a `.squareLength` status item.
     static func make(size: CGFloat = 18) -> NSImage {
         // The terminal symbol's frame, measured off it at 16x: it inks

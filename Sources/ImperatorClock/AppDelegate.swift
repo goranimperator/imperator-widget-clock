@@ -1,5 +1,4 @@
 import AppKit
-import ClockCore
 import SwiftUI
 
 @MainActor
