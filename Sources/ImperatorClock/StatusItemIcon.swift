@@ -16,6 +16,10 @@ import AppKit
 /// canvas. `draw(in:)` into a larger rect scales a symbol up, and the menu bar
 /// does not: it draws the symbol at its own point size. Matching a stretched
 /// measurement is what made this icon a third too tall on screen once.
+///
+/// Drawn rather than an SF Symbol: this is the app's own mark, in the menu bar and the
+/// panel header, and it has to read as this app at a glance (brandbook 8.1). The nearest
+/// symbol, `clock`, would make it look like the system's own clock (D-88, Goran 2026-12-21).
 enum StatusItemIcon {
     /// Brandbook 8.1: 18 x 18pt, template, in a `.squareLength` status item.
     ///
