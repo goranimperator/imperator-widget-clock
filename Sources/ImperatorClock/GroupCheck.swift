@@ -14,8 +14,8 @@ import Foundation
 enum GroupCheck {
     static func run() -> Int32 {
         print("sandboxed=\(isSandboxed())")
-        print("store=\(SharedStore.directory.path)")
-        print("settings=\(SharedStore.settingsURL.path)")
+        print("store=\(SharedStore.directory.fileSystemPath)")
+        print("settings=\(SharedStore.settingsURL.fileSystemPath)")
 
         // The store used to live in the widget's container and the check began
         // by proving that container existed. It does not live there any more:
@@ -29,20 +29,20 @@ enum GroupCheck {
         // it claims to round-trip.
         let existing = SharedStore.loadResult()
         if existing == .unreadable {
-            print("FAIL \(SharedStore.settingsURL.path) exists but could not be read")
+            print("FAIL \(SharedStore.settingsURL.fileSystemPath) exists but could not be read")
             print("     refusing to probe: the restore would overwrite it with defaults")
             return 1
         }
         let original = SharedStore.load()
         let probe = ClockPreferences(skin: .green, neon: false, hourFormat: .twelve)
         guard SharedStore.save(probe) else {
-            print("FAIL could not write \(SharedStore.settingsURL.path)")
+            print("FAIL could not write \(SharedStore.settingsURL.fileSystemPath)")
             print("     run --report to see the real error")
             return 1
         }
         let readBack = SharedStore.load()
         guard SharedStore.save(original) else {
-            print("FAIL could not restore \(SharedStore.settingsURL.path); it now holds the probe")
+            print("FAIL could not restore \(SharedStore.settingsURL.fileSystemPath); it now holds the probe")
             return 1
         }
 

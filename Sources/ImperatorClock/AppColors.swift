@@ -18,10 +18,12 @@ extension View {
 /// Brandbook 7.1: full opacity at rest, 0.7 only while pressed. No hover state
 /// anywhere: no tint, no dimming, no animation.
 struct PressedButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(.primary)
-            .opacity(configuration.isPressed ? 0.7 : 1.0)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1.0) : 0.4)
     }
 }
 
@@ -46,7 +48,7 @@ struct BrandToggle: View {
                 .font(.system(size: 13))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Toggle("", isOn: $isOn)
+            Toggle(title, isOn: $isOn)
                 .toggleStyle(.switch)
                 .scaleEffect(0.55, anchor: .trailing)
                 .tint(AppColors.brand)

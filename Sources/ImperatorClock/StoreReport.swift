@@ -21,8 +21,8 @@ enum StoreReport {
             return 2
         }
         var lines: [String] = []
-        lines.append("settings=\(SharedStore.settingsURL.path)")
-        lines.append("heartbeat=\(SharedStore.heartbeatURL.path)")
+        lines.append("settings=\(SharedStore.settingsURL.fileSystemPath)")
+        lines.append("heartbeat=\(SharedStore.heartbeatURL.fileSystemPath)")
 
         // Raw bytes, not the decoded struct: a decode that silently falls back
         // to its defaults is one of the things being investigated.
@@ -32,7 +32,7 @@ enum StoreReport {
         // The write path, with the real error rather than SharedStore's Bool.
         // Create the directory first, the way SharedStore.save does, or the
         // probe reports a missing folder instead of the permission answer.
-        let probe = SharedStore.directory.appendingPathComponent("write-probe.tmp")
+        let probe = SharedStore.directory.appending(path: "write-probe.tmp", directoryHint: .checkFileSystem)
         do {
             try FileManager.default.createDirectory(at: SharedStore.directory,
                                                     withIntermediateDirectories: true)
@@ -65,7 +65,7 @@ enum StoreReport {
         // would turn it into an arbitrary-file-read deputy, so refuse.
         let resolved = url.resolvingSymlinksInPath()
         if resolved.standardizedFileURL != url.standardizedFileURL {
-            return ["\(label): REFUSED, \(url.lastPathComponent) is a link to \(resolved.path)"]
+            return ["\(label): REFUSED, \(url.lastPathComponent) is a link to \(resolved.fileSystemPath)"]
         }
         do {
             let data = try Data(contentsOf: url)

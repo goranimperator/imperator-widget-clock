@@ -46,7 +46,7 @@ enum WidgetRefresh {
     /// takes it as a plain `() -> Void`.
     nonisolated static func restartChronod() {
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+        process.executableURL = URL(filePath: "/usr/bin/killall", directoryHint: .checkFileSystem)
         process.arguments = ["chronod"]
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice

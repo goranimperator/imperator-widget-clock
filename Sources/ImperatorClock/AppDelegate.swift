@@ -24,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.appearance = NSAppearance(named: .darkAqua)
-        ProcessInfo.processInfo.setValue("Imperator WidgetClock", forKey: "processName")
+        ProcessInfo.processInfo.processName = "Imperator WidgetClock"
         NSColorPanel.shared.orderOut(nil)
         setUpStatusItem()
         // `make readme-screenshot` starts a second copy with --open-panel. It opens

@@ -129,7 +129,7 @@ struct SettingsView: View {
     /// failed write looks exactly like a working one, which is how the macOS 27
     /// breakage stayed invisible.
     private var writeFailureNotice: some View {
-        Text("Could not save to \(SharedStore.directory.path). The widget will "
+        Text("Could not save to \(SharedStore.directory.fileSystemPath). The widget will "
              + "keep showing its last saved settings.")
             .font(.system(size: 10))
             // `.primary`, not brand red, for the same reason the update status
@@ -273,7 +273,7 @@ struct SettingsView: View {
                 // Scaled from the trailing edge. `scaleEffect` shrinks the
                 // drawing and not the layout frame, so a centre-anchored switch
                 // sits about 12 pt in from the edge it is aligned to.
-                Toggle("", isOn: $checkForUpdates)
+                Toggle("Check for updates", isOn: $checkForUpdates)
                     .toggleStyle(.switch)
                     .tint(AppColors.brand)
                     .scaleEffect(0.55, anchor: .trailing)
@@ -363,11 +363,9 @@ struct SettingsView: View {
         // corner macOS 27.3 draws on its menu bar panels, against the widget's
         // 30. The card is seen inside the panel's corner rather than next to
         // the widget; at 30 it bulged against the frame holding it.
-        .background(
-            RoundedRectangle(cornerRadius: ClockStyle.panelCornerRadius,
+        .background { RoundedRectangle(cornerRadius: ClockStyle.panelCornerRadius,
                              style: .continuous)
-                .fill(ClockStyle.faceBackground)
-        )
+                .fill(ClockStyle.faceBackground) }
     }
 
     @ViewBuilder
@@ -435,7 +433,7 @@ private struct SegmentStyle: ButtonStyle {
             : Color.white.opacity(configuration.isPressed ? 0.20 : 0.10)
         configuration.label
             .foregroundStyle(selected ? Color.white : Color.primary)
-            .background(RoundedRectangle(cornerRadius: SegmentButton.cornerRadius, style: .continuous).fill(fill))
+            .background { RoundedRectangle(cornerRadius: SegmentButton.cornerRadius, style: .continuous).fill(fill) }
             .contentShape(RoundedRectangle(cornerRadius: SegmentButton.cornerRadius, style: .continuous))
     }
 }
@@ -479,10 +477,8 @@ struct SkinSwatch: View {
                 .foregroundStyle(.clear)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, SegmentButton.verticalPadding)
-                .background(
-                    RoundedRectangle(cornerRadius: SegmentButton.cornerRadius, style: .continuous)
-                        .fill(color)
-                )
+                .background { RoundedRectangle(cornerRadius: SegmentButton.cornerRadius, style: .continuous)
+                        .fill(color) }
                 .overlay(pen)
                 // Selection is the glow, not a border. A white border vanished
                 // on the Classic White swatch, and brandbook 13's glow reads on
@@ -573,7 +569,7 @@ struct LaunchAtLoginToggle: View {
             Text("Open at Login")
                 .font(.caption)
             // A binding with an action, never onChange: the click is the only write.
-            Toggle("", isOn: Binding(get: { isOn }, set: { login.set($0) }))
+            Toggle("Open at Login", isOn: Binding(get: { isOn }, set: { login.set($0) }))
                 .toggleStyle(.switch)
                 .scaleEffect(0.55, anchor: .leading)
                 .tint(AppColors.brand)

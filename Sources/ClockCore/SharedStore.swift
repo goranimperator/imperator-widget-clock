@@ -99,7 +99,7 @@ public enum SharedStore {
     /// meet. `getpwuid` reads the passwd entry and is not redirected.
     static var realHome: URL {
         if let passwd = getpwuid(getuid()) {
-            return URL(fileURLWithPath: String(cString: passwd.pointee.pw_dir))
+            return URL(filePath: String(cString: passwd.pointee.pw_dir), directoryHint: .checkFileSystem)
         }
         // NSHomeDirectory() is the container inside the widget, which is the
         // split this function exists to prevent: the app and the widget would
@@ -109,18 +109,18 @@ public enum SharedStore {
     }
 
     public static var directory: URL {
-        realHome.appendingPathComponent(homeRelativePath, isDirectory: true)
+        realHome.appending(path: homeRelativePath, directoryHint: .isDirectory)
     }
 
     public static var settingsURL: URL {
-        directory.appendingPathComponent("settings.json")
+        directory.appending(path: "settings.json", directoryHint: .checkFileSystem)
     }
 
     /// Written by the widget every time WidgetKit asks it for a timeline. It is
     /// the only evidence from outside that the extension really ran and what it
     /// read, so it doubles as the acceptance check for the shared store.
     public static var heartbeatURL: URL {
-        directory.appendingPathComponent("widget-heartbeat.json")
+        directory.appending(path: "widget-heartbeat.json", directoryHint: .checkFileSystem)
     }
 
     /// The store's old home, readable only from inside the widget.
@@ -131,9 +131,9 @@ public enum SharedStore {
     /// the one process that can carry a user's settings forward, and it does
     /// that once, on its first timeline after the upgrade.
     static var legacySettingsURL: URL {
-        URL(fileURLWithPath: NSHomeDirectory())
-            .appendingPathComponent("Library/Application Support/ImperatorClock", isDirectory: true)
-            .appendingPathComponent("settings.json")
+        URL(filePath: NSHomeDirectory(), directoryHint: .checkFileSystem)
+            .appending(path: "Library/Application Support/ImperatorClock", directoryHint: .isDirectory)
+            .appending(path: "settings.json", directoryHint: .checkFileSystem)
     }
 
     /// Copy the pre-macOS-27 settings forward if nothing has been written to
@@ -142,7 +142,7 @@ public enum SharedStore {
     @discardableResult
     public static func migrateFromWidgetContainer() -> Bool {
         let manager = FileManager.default
-        guard !manager.fileExists(atPath: settingsURL.path) else { return false }
+        guard !manager.fileExists(atPath: settingsURL.fileSystemPath) else { return false }
         let legacy = legacySettingsURL
         guard legacy != settingsURL,
               let data = try? Data(contentsOf: legacy),
@@ -210,7 +210,7 @@ public enum SharedStore {
                              skin: preferences.skin.rawValue,
                              neon: preferences.neon,
                              hourFormat: preferences.hourFormat.rawValue,
-                             container: directory.path)
+                             container: directory.fileSystemPath)
         do {
             try FileManager.default.createDirectory(at: directory,
                                                     withIntermediateDirectories: true)

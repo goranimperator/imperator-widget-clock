@@ -77,11 +77,11 @@ func writePNG(_ image: CGImage, to url: URL) throws {
     guard let destination = CGImageDestinationCreateWithURL(
         url as CFURL, UTType.png.identifier as CFString, 1, nil
     ) else {
-        throw RenderError.failed("could not create \(url.path)")
+        throw RenderError.failed("could not create \(url.fileSystemPath)")
     }
     CGImageDestinationAddImage(destination, image, nil)
     guard CGImageDestinationFinalize(destination) else {
-        throw RenderError.failed("could not write \(url.path)")
+        throw RenderError.failed("could not write \(url.fileSystemPath)")
     }
 }
 
@@ -147,7 +147,7 @@ func commandRender(into directory: URL) throws -> Int {
             let image = try render(FaceOnly(reading: reading, style: style, inset: 28),
                                   size: faceSize)
             let name = "face-\(skin.rawValue)-\(neon ? "neon" : "flat").png"
-            try writePNG(image, to: directory.appendingPathComponent(name))
+            try writePNG(image, to: directory.appending(path: name, directoryHint: .checkFileSystem))
             count += 1
         }
     }
@@ -158,7 +158,7 @@ func commandRender(into directory: URL) throws -> Int {
         let style = ClockStyle(skin: skin, neon: true)
         let image = try render(WidgetMock(reading: reading, style: style),
                               size: mediumSize)
-        try writePNG(image, to: directory.appendingPathComponent("widget-\(skin.rawValue).png"))
+        try writePNG(image, to: directory.appending(path: "widget-\(skin.rawValue).png", directoryHint: .checkFileSystem))
         count += 1
     }
 
@@ -168,7 +168,7 @@ func commandRender(into directory: URL) throws -> Int {
                  style: ClockStyle(skin: .red, neon: false), inset: 28),
         size: faceSize
     )
-    try writePNG(all, to: directory.appendingPathComponent("face-red-flat-8888.png"))
+    try writePNG(all, to: directory.appending(path: "face-red-flat-8888.png", directoryHint: .checkFileSystem))
     count += 1
 
     let dark = try render(
@@ -176,7 +176,7 @@ func commandRender(into directory: URL) throws -> Int {
                  style: ClockStyle(skin: .white, neon: false), inset: 28),
         size: faceSize
     )
-    try writePNG(dark, to: directory.appendingPathComponent("face-white-ghost-only.png"))
+    try writePNG(dark, to: directory.appending(path: "face-white-ghost-only.png", directoryHint: .checkFileSystem))
     count += 1
 
     return count
@@ -488,7 +488,7 @@ struct ClockPreviewTool {
                     try commandVerifyCorner()
                 case "--render", nil:
                     let path = arguments.count > 1 ? arguments[1] : "build/preview"
-                    let count = try commandRender(into: URL(fileURLWithPath: path))
+                    let count = try commandRender(into: URL(filePath: path, directoryHint: .checkFileSystem))
                     print("PREVIEW_OK \(count) -> \(path)")
                 default:
                     FileHandle.standardError.write(
