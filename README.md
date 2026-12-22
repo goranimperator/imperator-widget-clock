@@ -63,12 +63,16 @@ Two things worth knowing on first run:
   menu bar app reads that setting and the face renders white while it is on,
   then picks the colour back up when it is off.
 - The build is signed with a self-signed certificate and is not notarized, so
-  Gatekeeper blocks the first launch of a downloaded copy. Right-click the app
-  and choose Open, or run:
+  Gatekeeper blocks the first launch of a downloaded copy. Clear the quarantine
+  flag:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Imperator WidgetClock.app"
 ```
+
+Or open the app once and choose Done. Then open System Settings > Privacy &
+Security, scroll down and choose Open Anyway. Right-clicking the app and
+choosing Open no longer gets past Gatekeeper.
 
 ## Settings
 

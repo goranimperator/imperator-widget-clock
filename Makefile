@@ -62,8 +62,10 @@ notifications are off, and the panel re-measures itself when the accordion \
 opens so the footer is never clipped. The app has a new icon: the \
 sigil over the dim unlit digits of the clock. Requires macOS 27.3.
 GATEKEEPER = Signed with a self-signed certificate and not notarized, so \
-Gatekeeper blocks the first launch: right-click the app and choose Open, or run \
-\`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`.
+Gatekeeper blocks the first launch. To open the app, run \
+\`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`. Or open \
+it once, choose Done, and then choose Open Anyway in System Settings > \
+Privacy & Security.
 
 # `check-version` and `release` come from imperator.mk, the release part every
 # Imperator app shares. Both Info.plist files move together: the appex version is
